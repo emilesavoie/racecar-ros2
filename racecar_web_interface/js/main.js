@@ -44,32 +44,84 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAv = document.getElementById('AvancerButton');
   const btnAr = document.getElementById('ArreterButton');
   const editor = document.getElementById('editor');
+  const btnConnect = document.getElementById('ConnecterButton');
+  const ipInput = document.getElementById('ros-ip');
+
+  btnAr.disabled = true;
+  btnAv.disabled = true;
 
   if (!btnEff || !btnAv || !btnAr) {
     console.warn('Un ou plusieurs boutons du bloc Contrôle sont introuvables.');
     return;
   }
 
-  btnEff.addEventListener('click', () => {
-    if (editor) {
-      editor.value = '';
-      editor.focus();
-    } else {
-      console.log('Effacez cliqué (pas d\'éditeur trouvé).');
+    function appendLine(text) {
+        const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
+        editor.value += t;
+        editor.scrollTop = editor.scrollHeight;
     }
-  });
 
-  btnAv.addEventListener('click', () => {
-    const now = new Date().toLocaleTimeString();
-    if (editor) editor.value += `${now} — Demande: Avancez\n`;
-    console.log('Avancez cliqué');
-  });
+    let ros = null;
+    let cmdVelTopic = null;
 
-  btnAr.addEventListener('click', () => {
-    const now = new Date().toLocaleTimeString();
-    if (editor) editor.value += `${now} — Demande: Arrêtez\n`;
-    console.log('Arrêtez cliqué');
-  });
+    btnConnect.addEventListener('click', () => {
+    const rosbridgeURL = 'ws://' + ipInput.value + ':9090';
 
-  btnAv.disabled = btnAr.disabled = false;
+    ros = new ROSLIB.Ros({ url: rosbridgeURL });
+
+
+      cmdVelTopic = new ROSLIB.Topic({
+        ros: ros,
+        name: '/racecar/cmd_vel_abtr_2',
+        messageType: 'geometry_msgs/Twist'
+      });
+
+    ros.on('connection', function() {
+      appendLine('Connecté à rosbridge : ' + rosbridgeURL);
+      btnAv.disabled = false;
+      btnAr.disabled = false;
+    });
+
+    ros.on('error', function(error) {
+      appendLine('Erreur rosbridge : ' + error);
+    });
+
+    ros.on('close', function() {
+      appendLine('Connexion fermée');
+      btnAv.disabled = true;
+      btnAr.disabled = true;
+    });
+    });
+
+  btnEff.addEventListener('click', () => {
+        editor.value = '';
+        appendLine('Effacé');
+    });
+
+    btnAv.addEventListener('click', () => {
+        appendLine('Demande: Avancez');
+        console.log('Avancez cliqué');
+
+        const twist = new ROSLIB.Message({
+      linear: { x: 1.0, y: 0.0, z: 0.0 },
+      angular: { x: 0.0, y: 0.0, z: 0.0 }
+    });
+
+    cmdVelTopic.publish(twist);
+    });
+
+    btnAr.addEventListener('click', () => {
+        appendLine('Demande: Arrêtez');
+        console.log('Arrêtez cliqué');
+
+        const twist = new ROSLIB.Message({
+      linear: { x: 0.0, y: 0.0, z: 0.0 },
+      angular: { x: 0.0, y: 0.0, z: 0.0 }
+    });
+
+    cmdVelTopic.publish(twist);
+    });
+
+
+
 });
