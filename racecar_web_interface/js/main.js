@@ -72,8 +72,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       cmdVelTopic = new ROSLIB.Topic({
         ros: ros,
-        name: '/racecar/cmd_vel_abtr_2',
-        messageType: 'geometry_msgs/Twist'
+        name: '/prop_cmd',
+        messageType: 'geometry_msgs/msg/Twist'
       });
 
     ros.on('connection', function() {
@@ -98,6 +98,9 @@ document.addEventListener('DOMContentLoaded', () => {
         appendLine('Effacé');
     });
 
+
+    let avanceInterval = true;
+
     btnAv.addEventListener('click', () => {
         appendLine('Demande: Avancez');
         console.log('Avancez cliqué');
@@ -107,18 +110,23 @@ document.addEventListener('DOMContentLoaded', () => {
       angular: { x: 0.0, y: 0.0, z: 0.0 }
     });
 
+    while (avanceInterval){
+
     cmdVelTopic.publish(twist);
+    }
     });
 
     btnAr.addEventListener('click', () => {
         appendLine('Demande: Arrêtez');
         console.log('Arrêtez cliqué');
 
+
+        avanceInterval = false;
         const twist = new ROSLIB.Message({
       linear: { x: 0.0, y: 0.0, z: 0.0 },
       angular: { x: 0.0, y: 0.0, z: 0.0 }
     });
-
+    
     cmdVelTopic.publish(twist);
     });
 
