@@ -26,6 +26,10 @@
     <div class="collapse" id="navbarToggleExternalContent">
         <div class="bg-dark p-4">
             <h6 class="text-white h4">Configuration</h6>
+
+            <p style="color:white"> ROS master IP:</p>
+            <input type="text" id="ros-ip" class="form-control mb-2">
+            <button id="ConnecterButton" class="btn btn-primary">Connexion</button>
         </div>
     </div>
 
@@ -41,7 +45,30 @@
 
     <!-- Main layout BEGIN-->
     <div class="container-fluid">
+        <div class="row">
+            <!-- Statut -->
+            <div class="col-12 col-md-4">
+            <h1>Statut</h1>
+            <textarea id="editor" class="form-control" rows="10" readonly></textarea>
+            <button id="EffacerButton" class="btn btn-primary mt-2">Effacer</button>
+
+            <h1>Contrôle</h1>
+            <button id="AvancerButton" class="btn btn-primary">Avancer</button>
+            <button id="ArreterButton" class="btn btn-primary">Arrêter</button>
+
+            </div>
+
+            <!-- Caméra -->
+            <div class="col-12 col-md-8">
+            <h1>Caméra</h1>
+            <img id="camera-stream"
+                src="http://10.42.0.1:8080/stream?topic=/racecar/camera&width=1280&height=600"
+                class="img-fluid border"
+                alt="Flux caméra">
+            </div>
+        </div>
     </div>
+
     <!-- Main layout END-->
 
     <!-- vvv Use this file for your scripts vvv-->
