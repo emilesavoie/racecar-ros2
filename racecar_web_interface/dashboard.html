@@ -19,39 +19,49 @@
 </head>
 
 <body>
-    <div class="dashboard">
-        <div class="connexion">
-            <h1 class="connexion-title">Connexion State</h1>
+    <div class="connexion">
+        <div class="connexion-right">
             <span class="state">Connected</span>
+            <span class="usrname-label">username: racecar</span>
+            <span class="ip-address">IP = 10.42.0.1</span>
         </div>
+    </div>
 
-        <div class="status">
-            <h1 class="status-title">Racecar Status</h1>
+    <div class="dashboard">
+        <div class="column left">
+            <div class="racecar-status">
+                <h1 class="status-title">Racecar Status</h1>
 
-            <div class="status-item">
-                <span class="label">Speed:</span>
-                <span class="value">0 m/s</span>
+                <div class="status-item">
+                    <span class="label">Speed:</span>
+                    <span class="value">0 m/s</span>
+                </div>
+
+                <div class="status-item">
+                    <span class="label">Position:</span>
+                    <span class="value">(0.0, 0.0)</span>
+                </div>
+        
+                <div class="status-item">
+                    <span class="label">Lidar Status:</span>
+                    <span class="value">Active</span>
+                </div>
             </div>
 
-            <div class="status-item">
-                <span class="label">Position:</span>
-                <span class="value">(0.0, 0.0)</span>
+            <div class="control-panel">
+                <h1 class="status-title">Controls</h1>
+                <div class="controls"></div>
             </div>
         </div>
 
-        <div class="control">
-            <h1 class="control-title"></h1>
-            <div class="controls"></div>
-        </div>
-
-        <div class="status camera">
-            <h1 class="status-title">Camera Feed</h1>
-            <div class="camera-feed">
-                <img src="http://localhost:8080/stream?topic=/racecar/camera" width="100%" />
+        <div class="column right">
+            <div class="camera">
+                <h1 class="status-title">Camera Feed</h1>
+                <div class="camera-feed">
+                    <img src="http://localhost:8080/stream?topic=/racecar/camera" alt="Camera feed" />
+                </div>
             </div>
         </div>
-
-
     </div>
 </body>
 

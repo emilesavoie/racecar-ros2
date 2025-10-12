@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>GRO525 | Connexion</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/login.css">
+
+    <!-- JS Dependencies -->
+    <script src="js/jquery-3.3.1.slim.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/roslib.min.js"></script>
+
+    <!-- Your Main JS -->
+    <script defer src="js/main.js"></script>
+</head>
+
+<body>
+    <div class="login-container">
+        <h1>Connexion au Système</h1>
+
+        <form id="loginForm" method="POST" action="#">
+            <div class="form-group mb-3">
+                <label for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="ex. racecar"
+                    required>
+            </div>
+
+            <div class="form-group mb-4">
+                <label for="ros-ip">IP Address</label>
+                <input type="text" class="form-control" id="ros-ip" name="ipAddress"
+                    placeholder="ex. 192.168.0.10" required>
+            </div>
+
+            <button type="button" id="ConnecterButton" class="btn btn-login">Se connecter</button>
+        </form>
+
+    </div>
+</body>
+
+</html>

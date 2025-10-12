@@ -55,81 +55,91 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-    function appendLine(text) {
-        const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
-        editor.value += t;
-        editor.scrollTop = editor.scrollHeight;
-    }
+  function appendLine(text) {
+      const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
+      editor.value += t;
+      editor.scrollTop = editor.scrollHeight;
+  }
 
-    let ros = null;
-    let cmdVelTopic = null;
+  let ros = null;
+  let cmdVelTopic = null;
 
-    btnConnect.addEventListener('click', () => {
-    const rosbridgeURL = 'ws://' + ipInput.value + ':9090';
+  // ✅ Function to validate both IPv4 and IPv6
+  function isValidIP(ip) {
+      const ipv4Pattern =
+          /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+      const ipv6Pattern =
+          /^(([0-9a-fA-F]{1,4}:){7}([0-9a-fA-F]{1,4}|:))|(([0-9a-fA-F]{1,4}:){1,7}:)|(::([0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{1,4})$/;
+      return ipv4Pattern.test(ip) || ipv6Pattern.test(ip);
+  }
 
-    ros = new ROSLIB.Ros({ url: rosbridgeURL });
+  btnConnect.addEventListener('click', () => {
+      const ip = ipInput.value.trim();
+      if (!isValidIP(ip)) {
+          appendLine('⚠️ Adresse IP invalide : ' + ip);
+          alert("Format d'adresse IP invalide. Veuillez entrer une adresse IPv4 ou IPv6 valide.");
+          return;
+      }
 
+      const rosbridgeURL = 'ws://' + ip + ':9090';
+      appendLine('Tentative de connexion à : ' + rosbridgeURL);
+
+      ros = new ROSLIB.Ros({ url: rosbridgeURL });
 
       cmdVelTopic = new ROSLIB.Topic({
-        ros: ros,
-        name: '/prop_cmd',
-        messageType: 'geometry_msgs/msg/Twist'
+          ros: ros,
+          name: '/prop_cmd',
+          messageType: 'geometry_msgs/msg/Twist'
       });
 
-    ros.on('connection', function() {
-      appendLine('Connecté à rosbridge : ' + rosbridgeURL);
-      btnAv.disabled = false;
-      btnAr.disabled = false;
-    });
+      ros.on('connection', function() {
+        appendLine('Connecté à rosbridge : ' + rosbridgeURL);
+        btnAv.disabled = false;
+        btnAr.disabled = false;
+      });
 
-    ros.on('error', function(error) {
-      appendLine('Erreur rosbridge : ' + error);
-    });
+      ros.on('error', function(error) {
+        appendLine('Erreur rosbridge : ' + error);
+      });
 
-    ros.on('close', function() {
-      appendLine('Connexion fermée');
-      btnAv.disabled = true;
-      btnAr.disabled = true;
-    });
-    });
+      ros.on('close', function() {
+        appendLine('Connexion fermée');
+        btnAv.disabled = true;
+        btnAr.disabled = true;
+      });
+  });
 
   btnEff.addEventListener('click', () => {
-        editor.value = '';
-        appendLine('Effacé');
-    });
+      editor.value = '';
+      appendLine('Effacé');
+  });
 
+  let avanceInterval = true;
 
-    let avanceInterval = true;
+  btnAv.addEventListener('click', () => {
+      appendLine('Demande: Avancez');
+      console.log('Avancez cliqué');
 
-    btnAv.addEventListener('click', () => {
-        appendLine('Demande: Avancez');
-        console.log('Avancez cliqué');
+      const twist = new ROSLIB.Message({
+        linear: { x: 1.0, y: 0.0, z: 0.0 },
+        angular: { x: 0.0, y: 0.0, z: 0.0 }
+      });
 
-        const twist = new ROSLIB.Message({
-      linear: { x: 1.0, y: 0.0, z: 0.0 },
-      angular: { x: 0.0, y: 0.0, z: 0.0 }
-    });
+      while (avanceInterval){
+          cmdVelTopic.publish(twist);
+      }
+  });
 
-    while (avanceInterval){
+  btnAr.addEventListener('click', () => {
+      appendLine('Demande: Arrêtez');
+      console.log('Arrêtez cliqué');
 
-    cmdVelTopic.publish(twist);
-    }
-    });
-
-    btnAr.addEventListener('click', () => {
-        appendLine('Demande: Arrêtez');
-        console.log('Arrêtez cliqué');
-
-
-        avanceInterval = false;
-        const twist = new ROSLIB.Message({
-      linear: { x: 0.0, y: 0.0, z: 0.0 },
-      angular: { x: 0.0, y: 0.0, z: 0.0 }
-    });
-    
-    cmdVelTopic.publish(twist);
-    });
-
-
-
+      avanceInterval = false;
+      const twist = new ROSLIB.Message({
+        linear: { x: 0.0, y: 0.0, z: 0.0 },
+        angular: { x: 0.0, y: 0.0, z: 0.0 }
+      });
+      
+      cmdVelTopic.publish(twist);
+  });
 });
