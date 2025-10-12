@@ -38,3 +38,39 @@ setInterval(() => {
         velocityCmdTopic.publish(twist);
     }
 }, 200);
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const btnEff = document.getElementById('EffacerButton');
+  const btnAv = document.getElementById('AvancerButton');
+  const btnAr = document.getElementById('ArreterButton');
+  const editor = document.getElementById('editor');
+
+  if (!btnEff || !btnAv || !btnAr) {
+    console.warn('Un ou plusieurs boutons du bloc Contrôle sont introuvables.');
+    return;
+  }
+
+  btnEff.addEventListener('click', () => {
+    if (editor) {
+      editor.value = '';
+      editor.focus();
+    } else {
+      console.log('Effacez cliqué (pas d\'éditeur trouvé).');
+    }
+  });
+
+  btnAv.addEventListener('click', () => {
+    const now = new Date().toLocaleTimeString();
+    if (editor) editor.value += `${now} — Demande: Avancez\n`;
+    console.log('Avancez cliqué');
+  });
+
+  btnAr.addEventListener('click', () => {
+    const now = new Date().toLocaleTimeString();
+    if (editor) editor.value += `${now} — Demande: Arrêtez\n`;
+    console.log('Arrêtez cliqué');
+  });
+
+  btnAv.disabled = btnAr.disabled = false;
+});
