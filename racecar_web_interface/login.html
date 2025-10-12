@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="dashboard.css"> 
+
+    <script src="js/jquery-3.3.1.slim.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/virtualjoystick.js"></script>
+    <script src="js/roslib.min.js"></script>
+
+    <title>Connexion au Racecar</title>
+
+</head>
+
+<body class="login-page">
+    <div class="login-container">
+        <h1>Connexion au Racecar</h1>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur :</label>
+                <input type="text" id="username" name="username" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="ip-address">Adresse IP :</label>
+                <input type="text" id="ip-address" name="ip-address" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        </form>
+
+        <div id="error-message" class="text-danger mt-3"></div>
+    </div>
+
+    <script type="text/javascript" src="js/main.js"></script>
+</body>
+
+</html>
