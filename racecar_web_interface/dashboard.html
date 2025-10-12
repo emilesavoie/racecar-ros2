@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>GRO525 | Problématique</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <!-- JS Dependencies -->
+    <script src="js/jquery-3.3.1.slim.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/virtualjoystick.js"></script>
+    <script src="js/roslib.min.js"></script>
+</head>
+
+<body>
+    <div class="dashboard">
+        <div class="connexion">
+            <h1 class="connexion-title">Connexion State</h1>
+            <span class="state">Connected</span>
+        </div>
+
+        <div class="status">
+            <h1 class="status-title">Racecar Status</h1>
+
+            <div class="status-item">
+                <span class="label">Speed:</span>
+                <span class="value">0 m/s</span>
+            </div>
+
+            <div class="status-item">
+                <span class="label">Position:</span>
+                <span class="value">(0.0, 0.0)</span>
+            </div>
+        </div>
+
+        <div class="control">
+            <h1 class="control-title"></h1>
+            <div class="controls"></div>
+        </div>
+
+        <div class="status camera">
+            <h1 class="status-title">Camera Feed</h1>
+            <div class="camera-feed">
+                <img src="http://localhost:8080/stream?topic=/racecar/camera" width="100%" />
+            </div>
+        </div>
+
+
+    </div>
+</body>
+
+</html>
