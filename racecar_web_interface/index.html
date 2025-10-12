@@ -9,6 +9,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/dpad.css">
 
     <!-- JavaScript - Import Dependencies -->
     <!-- jQuery first, then Popper.js, then Bootstrap JS -->
@@ -51,10 +52,24 @@
             <h1>Statut</h1>
             <textarea id="editor" class="form-control" rows="10" readonly></textarea>
             <button id="EffacerButton" class="btn btn-primary mt-2">Effacer</button>
+            <textarea id="log" rows="4" cols="50" readonly></textarea>
 
             <h1>Contrôle</h1>
-            <button id="AvancerButton" class="btn btn-primary">Avancer</button>
-            <button id="ArreterButton" class="btn btn-primary">Arrêter</button>
+            <div class="dpad-wrap">
+                <div class="dpad" role="group" aria-label="Directional pad">
+                    <button data-dir="Forward-Left" aria-label="Forward-Left"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(-45 12 12)"></svg></button>
+                    <button data-dir="Forward"  aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z"/></svg></button>
+                    <button data-dir="Forward-Right" aria-label="Forward-Right"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z"transform = "rotate(45 12 12)"></svg></button>
+
+                    <button data-dir="Left"  aria-label="Left"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(-90 12 12)"></svg></button>
+                    <div class="center" aria-hidden="true"></div>
+                    <button data-dir="Right"  aria-label="Right"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(90 12 12)"></svg></button>
+
+                    <button data-dir="Backward-Left" aria-label="Backward-Left"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(-135 12 12)"></svg></button>
+                    <button data-dir="Backward"  aria-label="Backward"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(180 12 12)"></svg></button>
+                    <button data-dir="Backward-Right" aria-label="Backward-Right"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(135 12 12)"></svg></button>
+                </div>
+            </div>    
 
             </div>
 
@@ -62,7 +77,7 @@
             <div class="col-12 col-md-8">
             <h1>Caméra</h1>
             <img id="camera-stream"
-                src="http://10.42.0.1:8080/stream?topic=/racecar/camera&width=1280&height=600"
+                src="http://localhost:8080/stream?topic=/racecar/camera&width=1280&height=600"
                 class="img-fluid border"
                 alt="Flux caméra">
             </div>

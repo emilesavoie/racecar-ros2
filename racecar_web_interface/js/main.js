@@ -1,27 +1,50 @@
 // Define some global variables
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
+const dpadMap = {
+    "Forward":         {linear: {x:  1, y: 0, z: 0}, angular: {x: 0, y: 0, z:  0}},
+    "Forward-Right":   {linear: {x:  1, y: 0, z: 0}, angular: {x: 0, y: 0, z: -1}},
+    "Forward-Left":    {linear: {x:  1, y: 0, z: 0}, angular: {x: 0, y: 0, z:  1}},
+    "Right":           {linear: {x:  0, y: 0, z: 0}, angular: {x: 0, y: 0, z: -1}},
+    "Left":            {linear: {x:  0, y: 0, z: 0}, angular: {x: 0, y: 0, z:  1}},
+    "Backward":        {linear: {x: -1, y: 0, z: 0}, angular: {x: 0, y: 0, z:  0}},
+    "Backward-Right":  {linear: {x: -1, y: 0, z: 0}, angular: {x: 0, y: 0, z: 1}},
+    "Backward-Left":   {linear: {x: -1, y: 0, z: 0}, angular: {x: 0, y: 0, z: -1}},
+    "Stop":            {linear: {x:  0, y: 0, z: 0}, angular: {x: 0, y: 0, z:  0}}
+};
 
 // Calls added inside the anynonymous function are triggered after the page is loaded
-$(document).ready(() => {document.getElementById("log").value = "Default text\n"});
+$(document).ready(() => {document.getElementById("log").value = "Default text\n"
+  $('[data-dir="Left"]').on('click', () => { connectROS(); console});
+      $('.dpad button').on('mousedown touchstart', function() {
+        const dir = $(this).data('dir');
+        dpad_input(dir);
+    });
+    // Optionally, stop on release
+    $('.dpad button').on('mouseup touchend', function() {
+        dpad_input("Stop");
+    });
+});
 
 // rosbridge / roslibjs function to connect to ROS
 function connectROS()
 {
     // Connect to the rosbridge server running on localhost, on port 9090
     // HINT: The rosbridge server SHOULD be closed when disconnecting from ROS
-    rosbridgeServer = new ROSLIB.Ros({url : "ws://" + rosMasterIp + ":9090"});
+    rosbridgeServer = new ROSLIB.Ros({url : "ws://localhost:9090"});
 
     rosbridgeServer.on("connection", () => {
         console.log("Connected to WebSocket server.");
 
         // Create a topic object to send propulsion commands to the racecar
         velocityCmdTopic = new ROSLIB.Topic(
-            {ros : rosbridgeServer, name : "/prop_cmd", messageType : "geometry_msgs/Twist"});
+            {ros : rosbridgeServer, name : "/racecar/cmd_vel", messageType : "geometry_msgs/Twist"});
     });
 
     rosbridgeServer.on(
-        "error", (error) => { console.log("Error connecting to WebSocket server: ", error); });
+        "error", (error) => { console.log("Error connecting to WebSocket server: ", error);
+          rosbridgeServer = null; velocityCmdTopic = null;
+         });
 
     rosbridgeServer.on("close", () => { console.log("Closed connection to WebSocket server."); });
 }
@@ -39,97 +62,9 @@ setInterval(() => {
     }
 }, 200);
 
-document.addEventListener('DOMContentLoaded', () => {
-  const btnEff = document.getElementById('EffacerButton');
-  const btnAv = document.getElementById('AvancerButton');
-  const btnAr = document.getElementById('ArreterButton');
-  const editor = document.getElementById('editor');
-  const btnConnect = document.getElementById('ConnecterButton');
-  const ipInput = document.getElementById('ros-ip');
+function dpad_input(dir) {
+    const cmd = dpadMap[dir] || dpadMap["Stop"];
+    twist.linear = {...cmd.linear};
+    twist.angular = {...cmd.angular};
+}
 
-  btnAr.disabled = true;
-  btnAv.disabled = true;
-
-  if (!btnEff || !btnAv || !btnAr) {
-    console.warn('Un ou plusieurs boutons du bloc Contrôle sont introuvables.');
-    return;
-  }
-
-    function appendLine(text) {
-        const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
-        editor.value += t;
-        editor.scrollTop = editor.scrollHeight;
-    }
-
-    let ros = null;
-    let cmdVelTopic = null;
-
-    btnConnect.addEventListener('click', () => {
-    const rosbridgeURL = 'ws://' + ipInput.value + ':9090';
-
-    ros = new ROSLIB.Ros({ url: rosbridgeURL });
-
-
-      cmdVelTopic = new ROSLIB.Topic({
-        ros: ros,
-        name: '/prop_cmd',
-        messageType: 'geometry_msgs/msg/Twist'
-      });
-
-    ros.on('connection', function() {
-      appendLine('Connecté à rosbridge : ' + rosbridgeURL);
-      btnAv.disabled = false;
-      btnAr.disabled = false;
-    });
-
-    ros.on('error', function(error) {
-      appendLine('Erreur rosbridge : ' + error);
-    });
-
-    ros.on('close', function() {
-      appendLine('Connexion fermée');
-      btnAv.disabled = true;
-      btnAr.disabled = true;
-    });
-    });
-
-  btnEff.addEventListener('click', () => {
-        editor.value = '';
-        appendLine('Effacé');
-    });
-
-
-    let avanceInterval = true;
-
-    btnAv.addEventListener('click', () => {
-        appendLine('Demande: Avancez');
-        console.log('Avancez cliqué');
-
-        const twist = new ROSLIB.Message({
-      linear: { x: 1.0, y: 0.0, z: 0.0 },
-      angular: { x: 0.0, y: 0.0, z: 0.0 }
-    });
-
-    while (avanceInterval){
-
-    cmdVelTopic.publish(twist);
-    }
-    });
-
-    btnAr.addEventListener('click', () => {
-        appendLine('Demande: Arrêtez');
-        console.log('Arrêtez cliqué');
-
-
-        avanceInterval = false;
-        const twist = new ROSLIB.Message({
-      linear: { x: 0.0, y: 0.0, z: 0.0 },
-      angular: { x: 0.0, y: 0.0, z: 0.0 }
-    });
-    
-    cmdVelTopic.publish(twist);
-    });
-
-
-
-});
