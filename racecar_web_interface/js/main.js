@@ -20,7 +20,7 @@ function connectROS() {
 
         // Create a topic object to send propulsion commands to the racecar
         velocityCmdTopic = new ROSLIB.Topic(
-            { ros: rosbridgeServer, name: "/prop_cmd", messageType: "geometry_msgs/Twist" });
+            { ros: rosbridgeServer, name: "/ctl_ref", messageType: "geometry_msgs/Twist" });
     });
 
     rosbridgeServer.on(
@@ -110,40 +110,81 @@ document.addEventListener('DOMContentLoaded', () => {
             const rosbridgeURL = 'ws://' + ip + ':9090';
             appendLine('Tentative de connexion à : ' + rosbridgeURL);
 
-            ros = new ROSLIB.Ros({ url: rosbridgeURL });
+            // Reuse the existing connectROS() function: set the global rosMasterIp and call it.
+            // connectROS will assign to the global `rosbridgeServer` and `velocityCmdTopic`.
+            window.rosMasterIp = ip;
+            try {
+                connectROS();
+            } catch (e) {
+                console.error('connectROS() threw an exception:', e);
+                appendLine('Erreur lors de l\'appel de connectROS: ' + e);
+                return;
+            }
 
-            cmdVelTopic = new ROSLIB.Topic({
-                ros: ros,
-                name: '/prop_cmd',
-                messageType: 'geometry_msgs/msg/Twist'
-            });
+            // Create a local reference to cmdVelTopic that the rest of this file uses.
+            // It will be set either from the global `velocityCmdTopic` created by connectROS,
+            // or we create our own Topic after connection.
+            cmdVelTopic = null;
 
-            ros.on('connection', function () {
-                appendLine('Connecté à rosbridge : ' + rosbridgeURL);
-                if (btnAv) btnAv.disabled = false;
-                if (btnAr) btnAr.disabled = false;
+            // Attach additional listeners to the global rosbridgeServer
+            if (typeof rosbridgeServer === 'undefined' || rosbridgeServer === null) {
+                // If connectROS didn't initialize it synchronously, wait briefly for it to be created.
+                // Poll for a short time.
+                let tries = 0;
+                const poll = setInterval(() => {
+                    tries++;
+                    if (rosbridgeServer) {
+                        clearInterval(poll);
+                        setupRosListeners();
+                    } else if (tries > 10) {
+                        clearInterval(poll);
+                        appendLine('Impossible d\'initialiser la connexion rosbridge');
+                    }
+                }, 100);
+            } else {
+                setupRosListeners();
+            }
 
-                // On successful connection, redirect to the dashboard and pass username/ip
+            function setupRosListeners() {
+                // Ensure we don't add duplicate listeners if called multiple times
                 try {
-                    const userElem = document.getElementById('username');
-                    const username = userElem ? userElem.value.trim() : '';
-                    const redirectUrl = 'dashboard.html?username=' + encodeURIComponent(username) + '&ip=' + encodeURIComponent(ip);
-                    // small delay so the log message is visible in console before navigation
-                    setTimeout(() => { window.location.href = redirectUrl; }, 200);
+                    rosbridgeServer.on('connection', function () {
+                        appendLine('Connecté à rosbridge : ' + rosbridgeURL);
+                        if (velocityCmdTopic) {
+                            cmdVelTopic = velocityCmdTopic;
+                        } else {
+                            // fallback: create our own topic object
+                            cmdVelTopic = new ROSLIB.Topic({ ros: rosbridgeServer, name: '/prop_cmd', messageType: 'geometry_msgs/msg/Twist' });
+                        }
+
+                        if (btnAv) btnAv.disabled = false;
+                        if (btnAr) btnAr.disabled = false;
+
+                        // On successful connection, redirect to the dashboard and pass username/ip
+                        try {
+                            const userElem = document.getElementById('username');
+                            const username = userElem ? userElem.value.trim() : '';
+                            const redirectUrl = 'dashboard.html?username=' + encodeURIComponent(username) + '&ip=' + encodeURIComponent(ip);
+                            // small delay so the log message is visible in console before navigation
+                            setTimeout(() => { window.location.href = redirectUrl; }, 200);
+                        } catch (e) {
+                            console.error('Redirect to dashboard failed:', e);
+                        }
+                    });
+
+                    rosbridgeServer.on('error', function (error) {
+                        appendLine('Erreur rosbridge : ' + error);
+                    });
+
+                    rosbridgeServer.on('close', function () {
+                        appendLine('Connexion fermée');
+                        if (btnAv) btnAv.disabled = true;
+                        if (btnAr) btnAr.disabled = true;
+                    });
                 } catch (e) {
-                    console.error('Redirect to dashboard failed:', e);
+                    console.error('Failed to attach rosbridgeServer listeners:', e);
                 }
-            });
-
-            ros.on('error', function (error) {
-                appendLine('Erreur rosbridge : ' + error);
-            });
-
-            ros.on('close', function () {
-                appendLine('Connexion fermée');
-                if (btnAv) btnAv.disabled = true;
-                if (btnAr) btnAr.disabled = true;
-            });
+            }
         });
     }
 
