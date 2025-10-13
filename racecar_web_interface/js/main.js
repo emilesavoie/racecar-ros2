@@ -2,22 +2,25 @@
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
 
-// Calls added inside the anynonymous function are triggered after the page is loaded
-$(document).ready(() => {document.getElementById("log").value = "Default text\n"});
+// Calls added inside the anonymous function are triggered after the page is loaded
+// Guard access to optional elements so this script can run on multiple pages
+$(document).ready(() => {
+    const logElem = document.getElementById("log");
+    if (logElem) logElem.value = "Default text\n";
+});
 
 // rosbridge / roslibjs function to connect to ROS
-function connectROS()
-{
+function connectROS() {
     // Connect to the rosbridge server running on localhost, on port 9090
     // HINT: The rosbridge server SHOULD be closed when disconnecting from ROS
-    rosbridgeServer = new ROSLIB.Ros({url : "ws://" + rosMasterIp + ":9090"});
+    rosbridgeServer = new ROSLIB.Ros({ url: "ws://" + rosMasterIp + ":9090" });
 
     rosbridgeServer.on("connection", () => {
         console.log("Connected to WebSocket server.");
 
         // Create a topic object to send propulsion commands to the racecar
         velocityCmdTopic = new ROSLIB.Topic(
-            {ros : rosbridgeServer, name : "/prop_cmd", messageType : "geometry_msgs/Twist"});
+            { ros: rosbridgeServer, name: "/prop_cmd", messageType: "geometry_msgs/Twist" });
     });
 
     rosbridgeServer.on(
@@ -28,7 +31,7 @@ function connectROS()
 
 // Create a message that conforms to the `Twist` structure defined in ROS.
 var twist = new ROSLIB.Message(
-    {linear : {x : 0.0, y : 0.0, z : 2.0}, angular : {x : 0.0, y : 0.0, z : 0.0}});
+    { linear: { x: 0.0, y: 0.0, z: 2.0 }, angular: { x: 0.0, y: 0.0, z: 0.0 } });
 
 // Add timer callbacks here
 setInterval(() => {
@@ -40,106 +43,158 @@ setInterval(() => {
 }, 200);
 
 document.addEventListener('DOMContentLoaded', () => {
-  const btnEff = document.getElementById('EffacerButton');
-  const btnAv = document.getElementById('AvancerButton');
-  const btnAr = document.getElementById('ArreterButton');
-  const editor = document.getElementById('editor');
-  const btnConnect = document.getElementById('ConnecterButton');
-  const ipInput = document.getElementById('ros-ip');
+    const btnEff = document.getElementById('EffacerButton');
+    const btnAv = document.getElementById('AvancerButton');
+    const btnAr = document.getElementById('ArreterButton');
+    const editor = document.getElementById('editor');
+    const btnConnect = document.getElementById('ConnecterButton');
+    const ipInput = document.getElementById('ros-ip');
 
-  btnAr.disabled = true;
-  btnAv.disabled = true;
+    // Disable control buttons only if they exist (login page won't have them)
+    if (btnAr) btnAr.disabled = true;
+    if (btnAv) btnAv.disabled = true;
 
-  if (!btnEff || !btnAv || !btnAr) {
-    console.warn('Un ou plusieurs boutons du bloc Contrôle sont introuvables.');
-    return;
-  }
+    if (!btnEff || !btnAv || !btnAr) {
+        console.warn('Un ou plusieurs boutons du bloc Contrôle sont introuvables. Continuing — this may be the login page.');
+        // don't return here: allow Connect handler to be attached on login page
+    }
 
-  function appendLine(text) {
-      const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
-      editor.value += t;
-      editor.scrollTop = editor.scrollHeight;
-  }
+    function appendLine(text) {
+        const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
+        if (editor) {
+            editor.value += t;
+            editor.scrollTop = editor.scrollHeight;
+        } else {
+            // fallback for pages withoutan editor (login page)
+            console.log(t);
+        }
+    }
 
-  let ros = null;
-  let cmdVelTopic = null;
+    let ros = null;
+    let cmdVelTopic = null;
 
-  // ✅ Function to validate both IPv4 and IPv6
-  function isValidIP(ip) {
-      const ipv4Pattern =
-          /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
-      const ipv6Pattern =
-          /^(([0-9a-fA-F]{1,4}:){7}([0-9a-fA-F]{1,4}|:))|(([0-9a-fA-F]{1,4}:){1,7}:)|(::([0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{1,4})$/;
-      return ipv4Pattern.test(ip) || ipv6Pattern.test(ip);
-  }
+    function isValidIP(ip) {
+        const ipv4Pattern =
+            /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+        const ipv6Pattern =
+            /^(([0-9a-fA-F]{1,4}:){7}([0-9a-fA-F]{1,4}|:))|(([0-9a-fA-F]{1,4}:){1,7}:)|(::([0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{1,4})$/;
+        return ipv4Pattern.test(ip) || ipv6Pattern.test(ip);
+    }
 
-  btnConnect.addEventListener('click', () => {
-      const ip = ipInput.value.trim();
-      if (!isValidIP(ip)) {
-          appendLine('⚠️ Adresse IP invalide : ' + ip);
-          alert("Format d'adresse IP invalide. Veuillez entrer une adresse IPv4 ou IPv6 valide.");
-          return;
-      }
+    function markIpInvalid(inputElem) {
+        if (!inputElem) return;
+        inputElem.classList.add('invalid-ip');
+        inputElem.value = '';
+        inputElem.placeholder = 'enter correct format for IP';
+    }
 
-      const rosbridgeURL = 'ws://' + ip + ':9090';
-      appendLine('Tentative de connexion à : ' + rosbridgeURL);
+    function clearIpInvalid(inputElem) {
+        if (!inputElem) return;
+        inputElem.classList.remove('invalid-ip');
+        inputElem.placeholder = 'ex. 192.168.0.10';
+    }
 
-      ros = new ROSLIB.Ros({ url: rosbridgeURL });
+    if (!btnConnect) {
+        console.warn('Connect button (#ConnecterButton) not found on this page.');
+    } else {
+        btnConnect.addEventListener('click', () => {
+            const ip = ipInput.value.trim();
+            if (!isValidIP(ip)) {
+                appendLine('⚠️ Adresse IP invalide : ' + ip);
+                markIpInvalid(ipInput);
+                return;
+            }
 
-      cmdVelTopic = new ROSLIB.Topic({
-          ros: ros,
-          name: '/prop_cmd',
-          messageType: 'geometry_msgs/msg/Twist'
-      });
+            clearIpInvalid(ipInput);
 
-      ros.on('connection', function() {
-        appendLine('Connecté à rosbridge : ' + rosbridgeURL);
-        btnAv.disabled = false;
-        btnAr.disabled = false;
-      });
+            const rosbridgeURL = 'ws://' + ip + ':9090';
+            appendLine('Tentative de connexion à : ' + rosbridgeURL);
 
-      ros.on('error', function(error) {
-        appendLine('Erreur rosbridge : ' + error);
-      });
+            ros = new ROSLIB.Ros({ url: rosbridgeURL });
 
-      ros.on('close', function() {
-        appendLine('Connexion fermée');
-        btnAv.disabled = true;
-        btnAr.disabled = true;
-      });
-  });
+            cmdVelTopic = new ROSLIB.Topic({
+                ros: ros,
+                name: '/prop_cmd',
+                messageType: 'geometry_msgs/msg/Twist'
+            });
 
-  btnEff.addEventListener('click', () => {
-      editor.value = '';
-      appendLine('Effacé');
-  });
+            ros.on('connection', function () {
+                appendLine('Connecté à rosbridge : ' + rosbridgeURL);
+                if (btnAv) btnAv.disabled = false;
+                if (btnAr) btnAr.disabled = false;
 
-  let avanceInterval = true;
+                // On successful connection, redirect to the dashboard and pass username/ip
+                try {
+                    const userElem = document.getElementById('username');
+                    const username = userElem ? userElem.value.trim() : '';
+                    const redirectUrl = 'dashboard.html?username=' + encodeURIComponent(username) + '&ip=' + encodeURIComponent(ip);
+                    // small delay so the log message is visible in console before navigation
+                    setTimeout(() => { window.location.href = redirectUrl; }, 200);
+                } catch (e) {
+                    console.error('Redirect to dashboard failed:', e);
+                }
+            });
 
-  btnAv.addEventListener('click', () => {
-      appendLine('Demande: Avancez');
-      console.log('Avancez cliqué');
+            ros.on('error', function (error) {
+                appendLine('Erreur rosbridge : ' + error);
+            });
 
-      const twist = new ROSLIB.Message({
-        linear: { x: 1.0, y: 0.0, z: 0.0 },
-        angular: { x: 0.0, y: 0.0, z: 0.0 }
-      });
+            ros.on('close', function () {
+                appendLine('Connexion fermée');
+                if (btnAv) btnAv.disabled = true;
+                if (btnAr) btnAr.disabled = true;
+            });
+        });
+    }
 
-      while (avanceInterval){
-          cmdVelTopic.publish(twist);
-      }
-  });
+    // Live validation: clear invalid styling when the user corrects the IP
+    if (ipInput) {
+        ipInput.addEventListener('input', () => {
+            const val = ipInput.value.trim();
+            if (isValidIP(val)) {
+                clearIpInvalid(ipInput);
+            }
+        });
 
-  btnAr.addEventListener('click', () => {
-      appendLine('Demande: Arrêtez');
-      console.log('Arrêtez cliqué');
+        ipInput.addEventListener('blur', () => {
+            const val = ipInput.value.trim();
+            if (val && !isValidIP(val)) {
+                markIpInvalid(ipInput);
+            }
+        });
+    }
 
-      avanceInterval = false;
-      const twist = new ROSLIB.Message({
-        linear: { x: 0.0, y: 0.0, z: 0.0 },
-        angular: { x: 0.0, y: 0.0, z: 0.0 }
-      });
-      
-      cmdVelTopic.publish(twist);
-  });
+    btnEff.addEventListener('click', () => {
+        editor.value = '';
+        appendLine('Effacé');
+    });
+
+    let avanceInterval = true;
+
+    btnAv.addEventListener('click', () => {
+        appendLine('Demande: Avancez');
+        console.log('Avancez cliqué');
+
+        const twist = new ROSLIB.Message({
+            linear: { x: 1.0, y: 0.0, z: 0.0 },
+            angular: { x: 0.0, y: 0.0, z: 0.0 }
+        });
+
+        while (avanceInterval) {
+            cmdVelTopic.publish(twist);
+        }
+    });
+
+    btnAr.addEventListener('click', () => {
+        appendLine('Demande: Arrêtez');
+        console.log('Arrêtez cliqué');
+
+        avanceInterval = false;
+        const twist = new ROSLIB.Message({
+            linear: { x: 0.0, y: 0.0, z: 0.0 },
+            angular: { x: 0.0, y: 0.0, z: 0.0 }
+        });
+
+        cmdVelTopic.publish(twist);
+    });
 });
