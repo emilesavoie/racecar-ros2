@@ -1,13 +1,16 @@
 .dpad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
     gap: 1vw;
-    width: 60vw;      /* Responsive width */
-    max-width: 200px; /* Optional: limit max size */
-    aspect-ratio: 1 / 1;
+    
+    width: 60vw;
+    max-width: 200px;
+
+    height: 120px;         /* ✅ Hauteur fixe = garde une boîte visible */
     margin: auto;
 }
+
 
 @media (min-width: 600px) {
     .dpad {
@@ -33,13 +36,12 @@
     height: 60%;
 }
 
-.dpad .estopButton.inactive {
+.ESTOP .estopButton.inactive {
     background-color: red; 
-     
     transform: none;
 }
 
-.dpad .estopButton.active {
+.ESTOP .estopButton.active {
     background-color: #b3000088;
     transform: scale(0.95); 
 }
@@ -50,3 +52,21 @@
     pointer-events: none;
 }
 
+.ESTOP .estopButton {
+    border: 2px solid #900;  
+    width: 90vw;    
+    max-width: 150px;   
+    border-radius: 10px;           
+    padding: 1rem;                          
+    margin: 2rem auto;                
+    background-color: #ffe5e5;        
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+    text-align: center; 
+    align-content: center;            
+}
+
+.column.left {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+}

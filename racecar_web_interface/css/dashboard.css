@@ -71,6 +71,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 20px;
+
 }
 
 .left {
@@ -191,4 +192,8 @@ body {
     body {
         padding-bottom: 110px; /* control-panel height + margin */
     }
+}
+
+#log {
+  display: none;
 }

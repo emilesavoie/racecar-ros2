@@ -34,25 +34,6 @@
 
     <div class="dashboard">
         <div class="column left">
-            <div class="racecar-status">
-                <h1 class="status-title">Racecar Status</h1>
-
-                <div class="status-item">
-                    <span class="label">Speed:</span>
-                    <span class="value">0 m/s</span>
-                </div>
-
-                <div class="status-item">
-                    <span class="label">Position:</span>
-                    <span class="value">(0.0, 0.0)</span>
-                </div>
-        
-                <div class="status-item">
-                    <span class="label">Lidar Status:</span>
-                    <span class="value">Active</span>
-                </div>
-            </div>
-
             <div class="control-panel">
                 <h1 class="status-title">Controls</h1>
                  <div class="dpad-wrap">
@@ -60,17 +41,20 @@
                         <button data-dir="Forward-Left" aria-label="Forward-Left"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(-45 12 12)"></svg></button>
                         <button data-dir="Forward"  aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z"/></svg></button>
                         <button data-dir="Forward-Right" aria-label="Forward-Right"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z"transform = "rotate(45 12 12)"></svg></button>
-
+                        <!--  
                         <button data-dir="Left"  aria-label="Left"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(-90 12 12)"></svg></button>
                         <button class="estopButton inactive">ESTOP</button>
                         <button data-dir="Right"  aria-label="Right"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(90 12 12)"></svg></button>
-
+                        -->
                         <button data-dir="Backward-Left" aria-label="Backward-Left"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(-135 12 12)"></svg></button>
                         <button data-dir="Backward"  aria-label="Backward"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(180 12 12)"></svg></button>
                         <button data-dir="Backward-Right" aria-label="Backward-Right"><svg viewBox="0 0 24 24"><path d="M12 4 8 8h3v8h2V8h3z" transform = "rotate(135 12 12)"></svg></button>
                     </div>
                 </div>
             </div>  
+            <div class="ESTOP">
+                <button class="estopButton inactive">ESTOP</button>
+            </div>
   
         </div>
 
