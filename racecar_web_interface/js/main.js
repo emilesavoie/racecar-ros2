@@ -1,3 +1,5 @@
+window.connectROS = connectROS;
+
 // Define some global variables
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
@@ -17,7 +19,7 @@ const dpadMap = {
 
 // Calls added inside the anynonymous function are triggered after the page is loaded
 $(document).ready(() => {document.getElementById("log").value = "Default text\n"
-  $('[data-dir="Left"]').on('click', () => { connectROS(); console});
+  $('[data-dir="Forward"]').on('click', () => { connectROS(); console});
       $('.dpad button').on('mousedown touchstart', function() {
         const dir = $(this).data('dir');
         dpad_input(dir);
@@ -62,28 +64,55 @@ $(document).ready(() => {document.getElementById("log").value = "Default text\n"
     });
 });
 
-// rosbridge / roslibjs function to connect to ROS
-function connectROS()
-{
-    // Connect to the rosbridge server running on localhost, on port 9090
-    // HINT: The rosbridge server SHOULD be closed when disconnecting from ROS
-    rosbridgeServer = new ROSLIB.Ros({url : "ws://localhost:9090"});
+function updateConnectionState(isConnected) {
+    const stateEl = document.getElementById("connectionState");
+
+    if (!stateEl) return;
+
+    if (isConnected) {
+        stateEl.textContent = "Connected";
+        stateEl.classList.remove("disconnected");
+        stateEl.classList.add("connected");
+    } else {
+        stateEl.textContent = "Disconnected";
+        stateEl.classList.remove("connected");
+        stateEl.classList.add("disconnected");
+    }
+}
+
+function connectROS(ipAddress) {
+    const rosbridgeUrl = `ws://${ipAddress}:9090`;
+
+    rosbridgeServer = new ROSLIB.Ros({ url: rosbridgeUrl });
 
     rosbridgeServer.on("connection", () => {
-        console.log("Connected to WebSocket server.");
+        console.log("Connected to WebSocket server at " + rosbridgeUrl);
 
-        // Create a topic object to send propulsion commands to the racecar
-        velocityCmdTopic = new ROSLIB.Topic(
-            {ros : rosbridgeServer, name : "/racecar/cmd_vel", messageType : "geometry_msgs/Twist"});
+        updateConnectionState(true);
+
+        velocityCmdTopic = new ROSLIB.Topic({
+            ros: rosbridgeServer,
+            name: "/racecar/cmd_vel",
+            messageType: "geometry_msgs/Twist"
+        });
     });
 
-    rosbridgeServer.on(
-        "error", (error) => { console.log("Error connecting to WebSocket server: ", error);
-          rosbridgeServer = null; velocityCmdTopic = null;
-         });
+    rosbridgeServer.on("error", (error) => {
+        console.error("Error connecting to WebSocket server:", error);
 
-    rosbridgeServer.on("close", () => { console.log("Closed connection to WebSocket server."); });
+        rosbridgeServer = null;
+        velocityCmdTopic = null;
+
+        updateConnectionState(false);
+    });
+
+    rosbridgeServer.on("close", () => {
+        console.log("Closed connection to WebSocket server.");
+
+        updateConnectionState(false);
+    });
 }
+
 // Create a message that conforms to the `Twist` structure defined in ROS.
 var twist = new ROSLIB.Message(
     {linear : {x : 0.0, y : 0.0, z : 2.0}, angular : {x : 0.0, y : 0.0, z : 0.0}});
@@ -115,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('.dpad').removeClass('disabled');
 
     window.location.href = 'login.html'; 
-});
+    });
 
   /*const btnEff = document.getElementById('EffacerButton');
   const btnAv = document.getElementById('AvancerButton');
@@ -142,23 +171,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let cmdVelTopic = null;
   
 
-  // ✅ Function to validate both IPv4 and IPv6
-  function isValidIP(ip) {
-      const ipv4Pattern =
-          /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
-      const ipv6Pattern =
-          /^(([0-9a-fA-F]{1,4}:){7}([0-9a-fA-F]{1,4}|:))|(([0-9a-fA-F]{1,4}:){1,7}:)|(::([0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{1,4})$/;
-      return ipv4Pattern.test(ip) || ipv6Pattern.test(ip);
-  }
 
   btnConnect.addEventListener('click', () => {
       const ip = ipInput.value.trim();
-      if (!isValidIP(ip)) {
-          appendLine('⚠️ Adresse IP invalide : ' + ip);
-          alert("Format d'adresse IP invalide. Veuillez entrer une adresse IPv4 ou IPv6 valide.");
-          return;
-      }
-
+      
       const rosbridgeURL = 'ws://' + ip + ':9090';
       appendLine('Tentative de connexion à : ' + rosbridgeURL);
 

@@ -1,3 +1,4 @@
+<!--
 <!DOCTYPE html>
 <html lang="fr-CA">
 
@@ -6,17 +7,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
     <title>GRO525 | Connexion</title>
 
-    <!-- CSS -->
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/login.css">
 
-    <!-- JS Dependencies -->
     <script src="js/jquery-3.3.1.slim.min.js"></script>
     <script src="js/popper.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
     <script src="js/roslib.min.js"></script>
 
-    <!-- Your Main JS -->
     <script defer src="js/main.js"></script>
 </head>
 
@@ -37,10 +35,65 @@
                     placeholder="ex. 192.168.0.10" required>
             </div>
 
+            <div id="ipErrorMessage" class="ip-error-message"></div>
             <button type="button" id="ConnecterButton" class="btn btn-login">Se connecter</button>
+
         </form>
 
     </div>
+    <script type="text/javascript" src="js/main.js"></script>
+</body>
+
+</html>-->
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/login.css">
+
+    <!-- JavaScript - Import Dependencies -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script src="js/jquery-3.3.1.slim.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/virtualjoystick.js"></script>
+    <script src="js/roslib.min.js"></script> <!-- rosbridge -->
+
+    <title>Connexion au Racecar</title>
+
+</head>
+
+<body class="login-page">
+    <div class="login-container">
+        <h1>Connexion au Racecar</h1>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur :</label>
+                <input type="text" id="username" name="username" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="ip-address">Adresse IP :</label>
+                <input type="text" id="ip-address" name="ip-address" class="form-control" required>
+            </div>
+            <div id="error-message" class="text-danger mt-3"></div>
+
+            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        </form>
+
+    </div>
+    
+    <script type="text/javascript" src="js/main.js"></script>
+    <script type="text/javascript" src="js/login.js"></script>
+        
 </body>
 
 </html>

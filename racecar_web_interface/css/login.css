@@ -1,4 +1,4 @@
-body {
+/*body {
   background-color: #0b1220;
   color: #e6eef8;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -96,3 +96,90 @@ label {
     font-size: 1.6rem;
   }
 }
+
+.ip-error-message {
+    color: red;
+    margin-top: 5px;
+    font-size: 0.9em;
+}
+.invalid-ip {
+    border: 2px solid red;
+}*/
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fc; 
+    margin: 0;
+    padding: 0;
+    height: 100vh; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    background-color: #fff; 
+    padding: 30px;
+    border-radius: 8px; 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+    width: 100%;
+    max-width: 400px; 
+    text-align: center;
+}
+
+h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333; 
+}
+
+.form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+label {
+    font-size: 14px;
+    color: #555;
+    display: block;
+    margin-bottom: 5px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
+    color: #333;
+    box-sizing: border-box;
+}
+
+input[type="text"]:focus {
+    border-color: #007bff; 
+    outline: none; 
+}
+
+button {
+    background-color: #007bff; 
+    color: #fff;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #0056b3; 
+}
+
+#error-message {
+    font-size: 14px;
+    color: red;
+    margin-top: 5px; 
+    padding-left: 5px; 
+}
+

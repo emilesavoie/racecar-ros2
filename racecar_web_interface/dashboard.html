@@ -23,9 +23,9 @@
     <textarea id="log"></textarea>
     <div class="connexion">
         <div class="connexion-right">
-            <span class="state">Connected</span>
+            <span class="state disconnected" id="connectionState">Disconnected</span>
             <span class="usrname-label">username: racecar</span>
-            <span class="ip-address">IP = 10.42.0.1</span>
+            <span class="ip-address">IP: 10.42.0.1</span>
             
             <button class="DisconnectBtn" aria-hidden="true">Disconnect</button>
             
@@ -53,7 +53,7 @@
                 </div>
             </div>  
             <div class="ESTOP">
-                <button class="estopButton inactive">ESTOP</button>
+                <button class="estopButton inactive">EMERGENCY STOP</button>
             </div>
   
         </div>
@@ -62,7 +62,7 @@
             <div class="camera">
                 <h1 class="status-title">Camera Feed</h1>
                 <div class="camera-feed">
-                    <img src="http://localhost:8080/stream?topic=/racecar/camera" alt="Camera feed" />
+                    <img src="http://localhost:8080/stream?topic=/racecar/camera" alt="Camera feed"  />
                 </div>
             </div>
         </div>
