@@ -1,8 +1,3 @@
-function isValidIP(ip) {
-  const regex = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-  return regex.test(ip);
-}
-
 // Define some global variables
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
@@ -68,20 +63,8 @@ document.addEventListener('DOMContentLoaded', () => {
  
     let ros = null;
     let cmdVelTopic = null;
-
-    document.getElementById('login-form').addEventListener('submit', function(event) {
-    event.preventDefault();
-    //btnConnect.addEventListener('click', () => {
-    //validation adresseIP
-    const ip = ipInput.value;
-
-    if (!isValidIP(ip)) {
-      errorMessage.textContent = "L'adresse IP saisie n'est pas valide.";
-      return; 
-    } else {
-      errorMessage.textContent = "";  
-    }
-
+ 
+    btnConnect.addEventListener('click', () => {
     const rosbridgeURL = 'ws://' + ipInput.value + ':9090';
  
     ros = new ROSLIB.Ros({ url: rosbridgeURL });
@@ -150,4 +133,3 @@ document.addEventListener('DOMContentLoaded', () => {
  
  
 });
- 
