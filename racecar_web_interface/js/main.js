@@ -3,52 +3,83 @@ window.connectROS = connectROS;
 // Define some global variables
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
+var velocityTimer = null;
 isEStopActive = false;
 
 const dpadMap = {
-    "Forward":         {linear: {x:  1, y: 0, z: 0}, angular: {x: 0, y: 0, z:  0}},
-    "Forward-Right":   {linear: {x:  1, y: 0, z: 0}, angular: {x: 0, y: 0, z: -1}},
-    "Forward-Left":    {linear: {x:  1, y: 0, z: 0}, angular: {x: 0, y: 0, z:  1}},
-    "Right":           {linear: {x:  0, y: 0, z: 0}, angular: {x: 0, y: 0, z: -1}},
-    "Left":            {linear: {x:  0, y: 0, z: 0}, angular: {x: 0, y: 0, z:  1}},
-    "Backward":        {linear: {x: -1, y: 0, z: 0}, angular: {x: 0, y: 0, z:  0}},
-    "Backward-Right":  {linear: {x: -1, y: 0, z: 0}, angular: {x: 0, y: 0, z: 1}},
-    "Backward-Left":   {linear: {x: -1, y: 0, z: 0}, angular: {x: 0, y: 0, z: -1}},
-    "Stop":            {linear: {x:  0, y: 0, z: 0}, angular: {x: 0, y: 0, z:  0}}
+    "Forward": { linear: { x: 1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } },
+    "Forward-Right": { linear: { x: 1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: -1 } },
+    "Forward-Left": { linear: { x: 1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 1 } },
+    "Right": { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: -1 } },
+    "Left": { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 1 } },
+    "Backward": { linear: { x: -1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } },
+    "Backward-Right": { linear: { x: -1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 1 } },
+    "Backward-Left": { linear: { x: -1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: -1 } },
+    "Stop": { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } }
 };
 
 function dpad_input(dir) {
     if (isEStopActive) {
         return;
     }
-    
+
     const cmd = dpadMap[dir] || dpadMap["Stop"];
-    twist.linear = {...cmd.linear};
-    twist.angular = {...cmd.angular};
+    twist.linear = { ...cmd.linear };
+    twist.angular = { ...cmd.angular };
+
+    // Publish the velocity command immediately
+    if (velocityCmdTopic) {
+        velocityCmdTopic.publish(twist);
+        console.log("Published velocity command:", dir, twist);
+    } else {
+        console.warn("velocityCmdTopic not available, cannot publish");
+    }
 }
 
 // Calls added inside the anynonymous function are triggered after the page is loaded
-$(document).ready(() => {document.getElementById("log").value = "Default text\n"
-  //$('[data-dir="Forward"]').on('click', () => { connectROS(); console});
-    $('.dpad button').on('mousedown touchstart', function() {
+$(document).ready(() => {
+    console.log("Page loaded, current URL:", window.location.href);
+    console.log("velocityCmdTopic is:", velocityCmdTopic);
+    console.log("rosbridgeServer is:", rosbridgeServer);
+    
+    // If we're on the dashboard page, establish ROS connection
+    if (window.location.pathname.includes('dashboard.html')) {
+        const storedIp = sessionStorage.getItem('rosIpAddress');
+        console.log("Looking for stored IP address:", storedIp);
+        
+        if (storedIp) {
+            console.log("Found stored IP, establishing connection...");
+            establishRosConnection(storedIp);
+        } else {
+            console.warn("No stored IP found, redirecting to login");
+            window.location.href = 'login.html';
+        }
+    }
+    
+    const logElement = document.getElementById("log");
+    if (logElement) {
+        logElement.value = "Default text\n";
+    }
+    //$('[data-dir="Forward"]').on('click', () => { connectROS(); console});
+    $('.dpad button').on('mousedown touchstart', function () {
         const dir = $(this).data('dir');
         dpad_input(dir);
     });
     // Optionally, stop on release
-    $('.dpad button').on('mouseup touchend', function() {
+    $('.dpad button').on('mouseup touchend', function () {
         dpad_input("Stop");
     });
 
     // Ajout du gestionnaire d'événement pour le bouton ESTOP
-    $('.estopButton').on('click', function() {
+    $('.estopButton').on('click', function () {
         isEStopActive = !isEStopActive;
 
         if (isEStopActive) {
-            $(this).addClass('active'); 
-            $(this).removeClass('inactive'); 
+            $(this).addClass('active');
+            $(this).removeClass('inactive');
             //$('#log').val($('#log').val() + ' ESTOP activé, robot arrêté.\n');
             $('.dpad').addClass('disabled');
-            
+
             // Envoie la commande d'arrêt du robot
             const stopTwist = new ROSLIB.Message({
                 linear: { x: 0.0, y: 0.0, z: 0.0 },
@@ -58,17 +89,17 @@ $(document).ready(() => {document.getElementById("log").value = "Default text\n"
                 velocityCmdTopic.publish(stopTwist); // Arrêter immédiatement
             }
         } else {
-            $(this).addClass('inactive'); 
-            $(this).removeClass('active'); 
+            $(this).addClass('inactive');
+            $(this).removeClass('active');
             //$('#log').val($('#log').val() + 'ESTOP désactivé, robot prêt à reprendre.\n');
             $('.dpad').removeClass('disabled');
-            
+
             const resumeTwist = new ROSLIB.Message({
                 linear: { x: 0.0, y: 0.0, z: 0.0 },
                 angular: { x: 0.0, y: 0.0, z: 0.0 }
             });
             if (velocityCmdTopic) {
-                velocityCmdTopic.publish(resumeTwist); 
+                velocityCmdTopic.publish(resumeTwist);
             }
         }
     });
@@ -91,74 +122,121 @@ function updateConnectionState(isConnected) {
 }
 
 function connectROS(ipAddress) {
-    //rosbridgeUrl= new ROSLIB.Ros({url : "ws://" + ipAddress + ":9090"});
+    console.log("connectROS called with IP:", ipAddress);
+    
+    // Store IP in sessionStorage for use on dashboard page
+    sessionStorage.setItem('rosIpAddress', ipAddress);
+    
+    // Navigate to dashboard - actual connection will happen there
+    window.location.href = 'dashboard.html';
+}
+
+function establishRosConnection(ipAddress) {
+    console.log("Establishing ROS connection to:", ipAddress);
     const rosbridgeUrl = `ws://${ipAddress}:9090`;
     const ros = new ROSLIB.Ros({ url: rosbridgeUrl });
 
     // Variable pour stocker le timeout
     let connectionTimeout = setTimeout(() => {
         alert("Impossible de se connecter au serveur ROS");
-        ros.close();  
-    }, 3000); 
+        ros.close();
+        updateConnectionState(false);
+    }, 5000);
 
     ros.on("connection", () => {
-        clearTimeout(connectionTimeout);  // Annuler le timeout si connexion réussie
+        clearTimeout(connectionTimeout);
         console.log("Connecté à rosbridge :", rosbridgeUrl);
+        updateConnectionState(true);
 
         velocityCmdTopic = new ROSLIB.Topic({
             ros: ros,
             name: "/ctl_ref",
-            messageType: "geometry_msgs/Twist"
+            messageType: "geometry_msgs/msg/Twist"
         });
 
-        window.location.href = 'dashboard.html';
+        console.log("Created velocity command topic:", velocityCmdTopic);
+
+        // Test publish a zero command to verify connection
+        const testTwist = new ROSLIB.Message({
+            linear: { x: 0.0, y: 0.0, z: 0.0 },
+            angular: { x: 0.0, y: 0.0, z: 0.0 }
+        });
+        velocityCmdTopic.publish(testTwist);
+        console.log("Test message published successfully");
+
+        // Start publishing velocity commands at 10 Hz
+        velocityTimer = setInterval(() => {
+            if (velocityCmdTopic && !isEStopActive) {
+                velocityCmdTopic.publish(twist);
+                // Only log non-zero commands to avoid spam
+                if (twist.linear.x !== 0 || twist.angular.z !== 0) {
+                    console.log("Timer published velocity:", twist);
+                }
+            }
+        }, 100); // 100ms = 10 Hz
+        
+        // Store the connection globally
+        rosbridgeServer = ros;
     });
 
     ros.on("error", (error) => {
-        clearTimeout(connectionTimeout);  // Annuler timeout si erreur (car connexion impossible)
+        clearTimeout(connectionTimeout);
+        console.error("ROS connection error:", error);
         alert("Erreur lors de la connexion au serveur ROS.");
+        updateConnectionState(false);
     });
 
+    ros.on("close", () => {
+        console.log("ROS connection closed");
+        updateConnectionState(false);
+        if (velocityTimer) {
+            clearInterval(velocityTimer);
+            velocityTimer = null;
+        }
+        velocityCmdTopic = null;
+    });
 }
 // Create a message that conforms to the `Twist` structure defined in ROS.
 var twist = new ROSLIB.Message(
-    {linear : {x : 0.0, y : 0.0, z : 2.0}, angular : {x : 0.0, y : 0.0, z : 0.0}});
+    { linear: { x: 0.0, y: 0.0, z: 0.0 }, angular: { x: 0.0, y: 0.0, z: 0.0 } });
 
 // Add timer callbacks here
-setInterval(() => {
-    if (velocityCmdTopic != null) {
-        // HINT: The `twist` object's values SHOULD be updated BEFORE publishing the message.
-        // Publish the message
-        velocityCmdTopic.publish(twist);
-    }
-}, 200);
 
 document.addEventListener('DOMContentLoaded', () => {
-    
+
     const btnDisconnect = document.querySelector('.DisconnectBtn');
 
     btnDisconnect.addEventListener('click', () => {
-    // Fermer la connexion ROS
-    if (rosbridgeServer) {
-        rosbridgeServer.close();  
-        rosbridgeServer = null;
-        velocityCmdTopic = null;
-    }
+        // Stop the velocity timer
+        if (velocityTimer) {
+            clearInterval(velocityTimer);
+            velocityTimer = null;
+        }
 
-    // Estop
-    isEStopActive = false;
-    $('.estopButton').removeClass('active').addClass('inactive');
-    $('.dpad').removeClass('disabled');
+        // Fermer la connexion ROS
+        if (rosbridgeServer) {
+            rosbridgeServer.close();
+            rosbridgeServer = null;
+            velocityCmdTopic = null;
+        }
 
-    window.location.href = 'login.html'; 
+        // Clear stored IP address
+        sessionStorage.removeItem('rosIpAddress');
+
+        // Estop
+        isEStopActive = false;
+        $('.estopButton').removeClass('active').addClass('inactive');
+        $('.dpad').removeClass('disabled');
+
+        window.location.href = 'login.html';
     });
 
 
-  function appendLine(text) {
-      const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
-      editor.value += t;
-      editor.scrollTop = editor.scrollHeight;
-  }
+    function appendLine(text) {
+        const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
+        editor.value += t;
+        editor.scrollTop = editor.scrollHeight;
+    }
 
 
 
