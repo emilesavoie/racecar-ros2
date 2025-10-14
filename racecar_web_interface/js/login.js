@@ -28,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('login-form').style.display = 'none';
                 document.getElementById('control-panel').style.display = 'block';
 
+                window.location.href = 'dashboard.html';
+
             },
 
             (errMsg) => {
