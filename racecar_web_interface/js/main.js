@@ -1,6 +1,7 @@
 window.connectROS = connectROS;
 
 // Define some global variables
+let ros = null;
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
 isEStopActive = false;
@@ -92,14 +93,25 @@ function updateConnectionState(isConnected) {
 
 function connectROS(ipAddress, onSuccess, onError) {
     const rosbridgeUrl = `ws://${ipAddress}:9090`;
-    const ros = new ROSLIB.Ros({ url: rosbridgeUrl });
 
-    let connectionTimeout = setTimeout(() => {
-        ros.close();  
+    // 🔁 Fermer l'ancienne connexion si elle existe
+    if (ros) {
+        try {
+            ros.close();
+        } catch (e) {
+            console.warn("Erreur en fermant l'ancienne connexion ROS :", e);
+        }
+        ros = null;
+    }
+
+    ros = new ROSLIB.Ros({ url: rosbridgeUrl });
+
+    const connectionTimeout = setTimeout(() => {
+        ros.close();
         if (onError) {
             onError("Connection failed: Timeout while trying to connect.");
         }
-    }, 3000); 
+    }, 3000);
 
     ros.on("connection", () => {
         clearTimeout(connectionTimeout);
@@ -111,14 +123,17 @@ function connectROS(ipAddress, onSuccess, onError) {
             messageType: "geometry_msgs/Twist"
         });
 
+        // Stocker pour une éventuelle déconnexion plus tard
+        rosbridgeServer = ros;
+
         if (onSuccess) {
-            onSuccess();  // Appeler le callback en cas de succès
+            onSuccess();
         }
     });
 
     ros.on("error", (error) => {
         clearTimeout(connectionTimeout);
-        console.error("Erreur de connexion:", error);
+        console.error("Erreur de connexion ROS :", error);
 
         if (onError) {
             onError("Connection failed");
@@ -138,33 +153,24 @@ setInterval(() => {
     }
 }, 200);
 
-
 document.addEventListener('DOMContentLoaded', () => {
     const btnDisconnect = document.querySelector('.DisconnectBtn');
 
     if (btnDisconnect) {
         btnDisconnect.addEventListener('click', () => {
             if (rosbridgeServer) {
-                rosbridgeServer.close();  
+                rosbridgeServer.close();
                 rosbridgeServer = null;
-                velocityCmdTopic = null;
             }
 
+            velocityCmdTopic = null;
             isEStopActive = false;
             $('.estopButton').removeClass('active').addClass('inactive');
             $('.dpad').removeClass('disabled');
 
-            window.location.href = 'login.html'; 
+            window.location.href = 'login.html';
         });
-    } 
+    }
 });
-
-  function appendLine(text) {
-      const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
-      editor.value += t;
-      editor.scrollTop = editor.scrollHeight;
-  }
-
-
 
 //});
