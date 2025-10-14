@@ -1,6 +1,3 @@
-// window.connectROS assignment moved below function definition
-
-// Define some global variables
 let ros = null;
 var rosbridgeServer = null;
 var velocityCmdTopic = null;
@@ -26,7 +23,6 @@ function dpad_input(dir) {
     twist.linear = { ...cmd.linear };
     twist.angular = { ...cmd.angular };
 
-    // Publish the velocity command immediately
     if (velocityCmdTopic) {
         velocityCmdTopic.publish(twist);
         console.log("Published velocity command:", dir, twist);
@@ -35,20 +31,17 @@ function dpad_input(dir) {
     }
 }
 
-// Calls added inside the anynonymous function are triggered after the page is loaded
 $(document).ready(() => {
     console.log("Page loaded, current URL:", window.location.href);
     console.log("velocityCmdTopic is:", velocityCmdTopic);
     console.log("rosbridgeServer is:", rosbridgeServer);
-    
-    // If we're on the dashboard page, set username, IP, and camera feed
+
     if (window.location.pathname.includes('dashboard.html')) {
         const storedIp = sessionStorage.getItem('rosIpAddress');
         const storedUsername = sessionStorage.getItem('rosUsername');
         console.log("Looking for stored IP address:", storedIp);
         console.log("Looking for stored username:", storedUsername);
 
-        // Set username and IP in dashboard
         const usernameSpan = document.getElementById('dashboard-username');
         if (usernameSpan && storedUsername) {
             usernameSpan.textContent = storedUsername;
@@ -58,7 +51,6 @@ $(document).ready(() => {
             ipSpan.textContent = storedIp;
         }
 
-        // Set camera feed src
         const cameraImg = document.getElementById('camera-feed');
         if (cameraImg && storedIp) {
             cameraImg.src = `http://${storedIp}:8080/stream?topic=/racecar/camera`;
@@ -72,43 +64,37 @@ $(document).ready(() => {
             window.location.href = 'login.html';
         }
     }
-    
+
     const logElement = document.getElementById("log");
     if (logElement) {
         logElement.value = "Default text\n";
     }
-    //$('[data-dir="Forward"]').on('click', () => { connectROS(); console});
     $('.dpad button').on('mousedown touchstart', function () {
         const dir = $(this).data('dir');
         dpad_input(dir);
     });
-    // Optionally, stop on release
     $('.dpad button').on('mouseup touchend', function () {
         dpad_input("Stop");
     });
 
-    // Ajout du gestionnaire d'événement pour le bouton ESTOP
     $('.estopButton').on('click', function () {
         isEStopActive = !isEStopActive;
 
         if (isEStopActive) {
             $(this).addClass('active');
             $(this).removeClass('inactive');
-            //$('#log').val($('#log').val() + ' ESTOP activé, robot arrêté.\n');
             $('.dpad').addClass('disabled');
 
-            // Envoie la commande d'arrêt du robot
             const stopTwist = new ROSLIB.Message({
                 linear: { x: 0.0, y: 0.0, z: 0.0 },
                 angular: { x: 0.0, y: 0.0, z: 0.0 }
             });
             if (velocityCmdTopic) {
-                velocityCmdTopic.publish(stopTwist); // Arrêter immédiatement
+                velocityCmdTopic.publish(stopTwist); 
             }
         } else {
             $(this).addClass('inactive');
             $(this).removeClass('active');
-            //$('#log').val($('#log').val() + 'ESTOP désactivé, robot prêt à reprendre.\n');
             $('.dpad').removeClass('disabled');
 
             const resumeTwist = new ROSLIB.Message({
@@ -138,11 +124,9 @@ function updateConnectionState(isConnected) {
     }
 }
 
-// Publish a Stop command (from dpadMap) immediately if possible.
 function publishStopCommand() {
     try {
         const stopCmd = dpadMap["Stop"] || { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } };
-        // Use a dedicated message so we don't modify the global twist state used by regular publishing
         const stopMsg = new ROSLIB.Message({ linear: stopCmd.linear, angular: stopCmd.angular });
         if (velocityCmdTopic) {
             velocityCmdTopic.publish(stopMsg);
@@ -157,22 +141,18 @@ function publishStopCommand() {
 
 function connectROS(ipAddress) {
     console.log("connectROS called with IP:", ipAddress);
-    
-    // Store IP in sessionStorage for use on dashboard page
+
     sessionStorage.setItem('rosIpAddress', ipAddress);
-    
-    // Navigate to dashboard - actual connection will happen there
+
     window.location.href = 'dashboard.html';
 }
 
-// Make connectROS available globally
 window.connectROS = connectROS;
 
 function establishRosConnection(ipAddress) {
     console.log("Establishing ROS connection to:", ipAddress);
     const rosbridgeUrl = `ws://${ipAddress}:9090`;
 
-    // 🔁 Fermer l'ancienne connexion si elle existe
     if (ros) {
         try {
             ros.close();
@@ -184,7 +164,6 @@ function establishRosConnection(ipAddress) {
 
     ros = new ROSLIB.Ros({ url: rosbridgeUrl });
 
-    // Variable pour stocker le timeout
     let connectionTimeout = setTimeout(() => {
         alert("Impossible de se connecter au serveur ROS");
         ros.close();
@@ -204,7 +183,6 @@ function establishRosConnection(ipAddress) {
 
         console.log("Created velocity command topic:", velocityCmdTopic);
 
-        // Test publish a zero command to verify connection
         const testTwist = new ROSLIB.Message({
             linear: { x: 0.0, y: 0.0, z: 0.0 },
             angular: { x: 0.0, y: 0.0, z: 0.0 }
@@ -212,25 +190,21 @@ function establishRosConnection(ipAddress) {
         velocityCmdTopic.publish(testTwist);
         console.log("Test message published successfully");
 
-        // Start publishing velocity commands at 10 Hz
         velocityTimer = setInterval(() => {
             if (velocityCmdTopic && !isEStopActive) {
                 velocityCmdTopic.publish(twist);
-                // Only log non-zero commands to avoid spam
                 if (twist.linear.x !== 0 || twist.angular.z !== 0) {
                     console.log("Timer published velocity:", twist);
                 }
             }
         }, 100); // 100ms = 10 Hz
-        
-        // Store the connection globally
+
         rosbridgeServer = ros;
     });
 
     ros.on("error", (error) => {
         clearTimeout(connectionTimeout);
         console.error("ROS connection error:", error);
-        // Attempt to send a Stop command before giving up
         publishStopCommand();
         alert("Erreur lors de la connexion au serveur ROS.");
         updateConnectionState(false);
@@ -243,32 +217,25 @@ function establishRosConnection(ipAddress) {
             clearInterval(velocityTimer);
             velocityTimer = null;
         }
-        // send a final stop if possible, then clear the topic
         publishStopCommand();
         velocityCmdTopic = null;
     });
 }
-// Create a message that conforms to the `Twist` structure defined in ROS.
 var twist = new ROSLIB.Message(
     { linear: { x: 0.0, y: 0.0, z: 0.0 }, angular: { x: 0.0, y: 0.0, z: 0.0 } });
-
-// Add timer callbacks here
 
 document.addEventListener('DOMContentLoaded', () => {
 
     const btnDisconnect = document.querySelector('.DisconnectBtn');
 
     btnDisconnect.addEventListener('click', () => {
-        // Stop the velocity timer
         if (velocityTimer) {
             clearInterval(velocityTimer);
             velocityTimer = null;
         }
 
-        // Try to publish a Stop command before closing the connection
         publishStopCommand();
 
-        // Fermer la connexion ROS
         if (rosbridgeServer) {
             try {
                 rosbridgeServer.close();
@@ -279,10 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
             velocityCmdTopic = null;
         }
 
-        // Clear stored IP address
         sessionStorage.removeItem('rosIpAddress');
 
-        // Estop
         isEStopActive = false;
         $('.estopButton').removeClass('active').addClass('inactive');
         $('.dpad').removeClass('disabled');
@@ -296,7 +261,5 @@ document.addEventListener('DOMContentLoaded', () => {
         editor.value += t;
         editor.scrollTop = editor.scrollHeight;
     }
-
-
 
 });

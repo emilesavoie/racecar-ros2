@@ -21,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         errorMessage.textContent = "Connecting to your racecar...";
-        // Try to connect to ROS bridge
         const rosbridgeUrl = `ws://${ipAddress}:9090`;
         let rosTest = new window.ROSLIB.Ros({ url: rosbridgeUrl });
         let connectionTimeout = setTimeout(() => {
@@ -32,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
         rosTest.on('connection', () => {
             clearTimeout(connectionTimeout);
             rosTest.close();
-            // Store username and IP in sessionStorage
             sessionStorage.setItem('rosUsername', username);
             sessionStorage.setItem('rosIpAddress', ipAddress);
             errorMessage.textContent = "Connected! Redirecting...";
