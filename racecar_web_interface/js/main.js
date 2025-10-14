@@ -8,15 +8,13 @@ var velocityTimer = null;
 isEStopActive = false;
 
 const dpadMap = {
-    "Forward": { linear: { x: 1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } },
-    "Forward-Right": { linear: { x: 1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: -1 } },
-    "Forward-Left": { linear: { x: 1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 1 } },
-    "Right": { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: -1 } },
-    "Left": { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 1 } },
-    "Backward": { linear: { x: -1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } },
-    "Backward-Right": { linear: { x: -1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 1 } },
-    "Backward-Left": { linear: { x: -1, y: 0, z: 0 }, angular: { x: 0, y: 0, z: -1 } },
-    "Stop": { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } }
+    "Forward": { linear: { x: 4.5, y: 0, z: 1 }, angular: { x: 0, y: 0, z: 0 } },
+    "Forward-Right": { linear: { x: 4.5, y: 0, z: 1 }, angular: { x: 0, y: 0, z: -1 } },
+    "Forward-Left": { linear: { x: 4.5, y: 0, z: 1 }, angular: { x: 0, y: 0, z: 1 } },
+    "Backward": { linear: { x: -4.5, y: 0, z: 1 }, angular: { x: 0, y: 0, z: 0 } },
+    "Backward-Right": { linear: { x: -4.5, y: 0, z: 1 }, angular: { x: 0, y: 0, z: -1 } },
+    "Backward-Left": { linear: { x: -4.5, y: 0, z: 1 }, angular: { x: 0, y: 0, z: 1 } },
+    "Stop": { linear: { x: 0, y: 0, z: 1 }, angular: { x: 0, y: 0, z: 0 } }
 };
 
 function dpad_input(dir) {
