@@ -138,6 +138,23 @@ function updateConnectionState(isConnected) {
     }
 }
 
+// Publish a Stop command (from dpadMap) immediately if possible.
+function publishStopCommand() {
+    try {
+        const stopCmd = dpadMap["Stop"] || { linear: { x: 0, y: 0, z: 0 }, angular: { x: 0, y: 0, z: 0 } };
+        // Use a dedicated message so we don't modify the global twist state used by regular publishing
+        const stopMsg = new ROSLIB.Message({ linear: stopCmd.linear, angular: stopCmd.angular });
+        if (velocityCmdTopic) {
+            velocityCmdTopic.publish(stopMsg);
+            console.log('Published Stop command due to connection change:', stopMsg);
+        } else {
+            console.warn('Cannot publish Stop: velocityCmdTopic is not available');
+        }
+    } catch (e) {
+        console.error('Failed to publish Stop command:', e);
+    }
+}
+
 function connectROS(ipAddress) {
     console.log("connectROS called with IP:", ipAddress);
     
@@ -213,6 +230,8 @@ function establishRosConnection(ipAddress) {
     ros.on("error", (error) => {
         clearTimeout(connectionTimeout);
         console.error("ROS connection error:", error);
+        // Attempt to send a Stop command before giving up
+        publishStopCommand();
         alert("Erreur lors de la connexion au serveur ROS.");
         updateConnectionState(false);
     });
@@ -224,6 +243,8 @@ function establishRosConnection(ipAddress) {
             clearInterval(velocityTimer);
             velocityTimer = null;
         }
+        // send a final stop if possible, then clear the topic
+        publishStopCommand();
         velocityCmdTopic = null;
     });
 }
@@ -244,9 +265,16 @@ document.addEventListener('DOMContentLoaded', () => {
             velocityTimer = null;
         }
 
+        // Try to publish a Stop command before closing the connection
+        publishStopCommand();
+
         // Fermer la connexion ROS
         if (rosbridgeServer) {
-            rosbridgeServer.close();
+            try {
+                rosbridgeServer.close();
+            } catch (e) {
+                console.warn('Error while closing rosbridgeServer:', e);
+            }
             rosbridgeServer = null;
             velocityCmdTopic = null;
         }
