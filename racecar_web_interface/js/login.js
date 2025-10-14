@@ -9,6 +9,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     loginForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const ipAddress = ipInput.value.trim();
+
+        if (!isValidIPAddress(ipAddress)) {
+            errorMessage.textContent = "Adresse IP invalide. Format requis : xxx.xxx.xxx.xxx";
+            return;
+        }
+
+        //errorMessage.textContent = "Connexion en cours...";
+        
+        connectROS(ipAddress,
+            () => {
+                errorMessage.textContent = ""; 
+                console.log("Connexion ROS établie.");
+
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('control-panel').style.display = 'block';
+
+            },
+
+            (errMsg) => {
+                errorMessage.textContent = errMsg;
+            }
+        );
+    });
+
+    /*loginForm.addEventListener('submit', function(event) {
         event.preventDefault();  
 
         const ipAddress = ipInput.value.trim(); 
@@ -25,5 +53,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Redirection vers une nouvelle page
         window.location.href = 'dashboard.html'; // remplace par ton fichier réel
-    });
+    });*/
 });
