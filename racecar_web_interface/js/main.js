@@ -41,11 +41,29 @@ $(document).ready(() => {
     console.log("velocityCmdTopic is:", velocityCmdTopic);
     console.log("rosbridgeServer is:", rosbridgeServer);
     
-    // If we're on the dashboard page, establish ROS connection
+    // If we're on the dashboard page, set username, IP, and camera feed
     if (window.location.pathname.includes('dashboard.html')) {
         const storedIp = sessionStorage.getItem('rosIpAddress');
+        const storedUsername = sessionStorage.getItem('rosUsername');
         console.log("Looking for stored IP address:", storedIp);
-        
+        console.log("Looking for stored username:", storedUsername);
+
+        // Set username and IP in dashboard
+        const usernameSpan = document.getElementById('dashboard-username');
+        if (usernameSpan && storedUsername) {
+            usernameSpan.textContent = storedUsername;
+        }
+        const ipSpan = document.getElementById('dashboard-ip');
+        if (ipSpan && storedIp) {
+            ipSpan.textContent = storedIp;
+        }
+
+        // Set camera feed src
+        const cameraImg = document.getElementById('camera-feed');
+        if (cameraImg && storedIp) {
+            cameraImg.src = `http://${storedIp}:8080/stream?topic=/racecar/camera`;
+        }
+
         if (storedIp) {
             console.log("Found stored IP, establishing connection...");
             establishRosConnection(storedIp);
