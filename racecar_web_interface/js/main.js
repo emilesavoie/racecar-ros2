@@ -1,4 +1,4 @@
-window.connectROS = connectROS;
+// window.connectROS assignment moved below function definition
 
 // Define some global variables
 let ros = null;
@@ -104,7 +104,7 @@ $(document).ready(() => {
             }
         }
     });
-//});
+});
 
 function updateConnectionState(isConnected) {
     const stateEl = document.getElementById("connectionState");
@@ -131,6 +131,9 @@ function connectROS(ipAddress) {
     // Navigate to dashboard - actual connection will happen there
     window.location.href = 'dashboard.html';
 }
+
+// Make connectROS available globally
+window.connectROS = connectROS;
 
 function establishRosConnection(ipAddress) {
     console.log("Establishing ROS connection to:", ipAddress);
