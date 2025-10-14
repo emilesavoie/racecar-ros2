@@ -28,7 +28,7 @@ function dpad_input(dir) {
 }
 
 // Calls added inside the anynonymous function are triggered after the page is loaded
-$(document).ready(() => {document.getElementById("log").value = "Default text\n"
+//$(document).ready(() => {document.getElementById("log").value = "Default text\n"
   //$('[data-dir="Forward"]').on('click', () => { connectROS(); console});
     $('.dpad button').on('mousedown touchstart', function() {
         const dir = $(this).data('dir');
@@ -72,7 +72,7 @@ $(document).ready(() => {document.getElementById("log").value = "Default text\n"
             }
         }
     });
-});
+//});
 
 function updateConnectionState(isConnected) {
     const stateEl = document.getElementById("connectionState");
@@ -90,19 +90,19 @@ function updateConnectionState(isConnected) {
     }
 }
 
-function connectROS(ipAddress) {
-    //rosbridgeUrl= new ROSLIB.Ros({url : "ws://" + ipAddress + ":9090"});
+function connectROS(ipAddress, onSuccess, onError) {
     const rosbridgeUrl = `ws://${ipAddress}:9090`;
     const ros = new ROSLIB.Ros({ url: rosbridgeUrl });
 
-    // Variable pour stocker le timeout
     let connectionTimeout = setTimeout(() => {
-        alert("Impossible de se connecter au serveur ROS");
         ros.close();  
+        if (onError) {
+            onError("Connection failed: Timeout while trying to connect.");
+        }
     }, 3000); 
 
     ros.on("connection", () => {
-        clearTimeout(connectionTimeout);  // Annuler le timeout si connexion réussie
+        clearTimeout(connectionTimeout);
         console.log("Connecté à rosbridge :", rosbridgeUrl);
 
         velocityCmdTopic = new ROSLIB.Topic({
@@ -111,14 +111,19 @@ function connectROS(ipAddress) {
             messageType: "geometry_msgs/Twist"
         });
 
-        window.location.href = 'dashboard.html';
+        if (onSuccess) {
+            onSuccess();  // Appeler le callback en cas de succès
+        }
     });
 
     ros.on("error", (error) => {
-        clearTimeout(connectionTimeout);  // Annuler timeout si erreur (car connexion impossible)
-        alert("Erreur lors de la connexion au serveur ROS.");
-    });
+        clearTimeout(connectionTimeout);
+        console.error("Erreur de connexion:", error);
 
+        if (onError) {
+            onError("Connection failed");
+        }
+    });
 }
 // Create a message that conforms to the `Twist` structure defined in ROS.
 var twist = new ROSLIB.Message(
@@ -133,26 +138,26 @@ setInterval(() => {
     }
 }, 200);
 
+
 document.addEventListener('DOMContentLoaded', () => {
-    
     const btnDisconnect = document.querySelector('.DisconnectBtn');
 
-    btnDisconnect.addEventListener('click', () => {
-    // Fermer la connexion ROS
-    if (rosbridgeServer) {
-        rosbridgeServer.close();  
-        rosbridgeServer = null;
-        velocityCmdTopic = null;
-    }
+    if (btnDisconnect) {
+        btnDisconnect.addEventListener('click', () => {
+            if (rosbridgeServer) {
+                rosbridgeServer.close();  
+                rosbridgeServer = null;
+                velocityCmdTopic = null;
+            }
 
-    // Estop
-    isEStopActive = false;
-    $('.estopButton').removeClass('active').addClass('inactive');
-    $('.dpad').removeClass('disabled');
+            isEStopActive = false;
+            $('.estopButton').removeClass('active').addClass('inactive');
+            $('.dpad').removeClass('disabled');
 
-    window.location.href = 'login.html'; 
-    });
-
+            window.location.href = 'login.html'; 
+        });
+    } 
+});
 
   function appendLine(text) {
       const t = new Date().toLocaleTimeString() + ' — ' + text + '\n';
@@ -162,4 +167,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-});
+//});
